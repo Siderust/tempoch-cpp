@@ -15,10 +15,8 @@ TEST(FfiCore, CheckStatusTranslatesKnownErrors) {
   EXPECT_THROW(check_status(TEMPOCH_STATUS_T_CONVERSION_FAILED, "op"), ConversionFailedError);
   EXPECT_THROW(check_status(TEMPOCH_STATUS_T_INVALID_FORMAT_ID, "op"), InvalidFormatIdError);
   EXPECT_THROW(check_status(TEMPOCH_STATUS_T_INTERNAL_PANIC, "op"), InternalPanicError);
-  EXPECT_THROW(check_status(TEMPOCH_STATUS_T_UT1_HORIZON_EXCEEDED, "op"),
-               Ut1HorizonExceededError);
-  EXPECT_THROW(check_status(TEMPOCH_STATUS_T_PERIOD_LIST_UNSORTED, "op"),
-               PeriodListUnsortedError);
+  EXPECT_THROW(check_status(TEMPOCH_STATUS_T_UT1_HORIZON_EXCEEDED, "op"), Ut1HorizonExceededError);
+  EXPECT_THROW(check_status(TEMPOCH_STATUS_T_PERIOD_LIST_UNSORTED, "op"), PeriodListUnsortedError);
   EXPECT_THROW(check_status(TEMPOCH_STATUS_T_PERIOD_LIST_OVERLAPPING, "op"),
                PeriodListOverlappingError);
 
