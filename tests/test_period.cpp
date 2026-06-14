@@ -9,7 +9,9 @@ TEST(Period, GenericMjdTtDuration) {
 
   Period<MjdTt> period(MjdTt(60200.0), MjdTt(60201.5));
   EXPECT_NEAR(period.duration().value(), 1.5, 1e-12);
+  EXPECT_NEAR(period.length().value(), 1.5, 1e-12);
   EXPECT_NEAR(period.duration<qtty::Hour>().value(), 36.0, 1e-9);
+  EXPECT_NEAR(period.length<qtty::Minute>().value(), 2160.0, 1e-6);
 }
 
 TEST(Period, IntersectionPreservesType) {
@@ -21,6 +23,97 @@ TEST(Period, IntersectionPreservesType) {
 
   EXPECT_NEAR(overlap.start().value(), 60201.0, 1e-12);
   EXPECT_NEAR(overlap.end().value(), 60202.0, 1e-12);
+}
+
+TEST(Period, ContainsUsesHalfOpenBoundary) {
+  using MjdTt = ModifiedJulianDate<scale::TT>;
+
+  Period<MjdTt> period(MjdTt(60200.0), MjdTt(60201.0));
+
+  EXPECT_TRUE(period.contains(MjdTt(60200.0)));
+  EXPECT_TRUE(period.contains(MjdTt(60200.5)));
+  EXPECT_FALSE(period.contains(MjdTt(60201.0)));
+  EXPECT_FALSE(period.contains(MjdTt(60199.999)));
+}
+
+TEST(Period, UnionWithHandlesAdjacentAndDisjointPeriods) {
+  using MjdTt = ModifiedJulianDate<scale::TT>;
+
+  Period<MjdTt> a(MjdTt(60200.0), MjdTt(60201.0));
+  Period<MjdTt> b(MjdTt(60201.0), MjdTt(60202.0));
+  Period<MjdTt> c(MjdTt(60203.0), MjdTt(60204.0));
+
+  auto adjacent = a.union_with(b);
+  ASSERT_EQ(adjacent.size(), 1u);
+  EXPECT_NEAR(adjacent.front().start().value(), 60200.0, 1e-12);
+  EXPECT_NEAR(adjacent.front().end().value(), 60202.0, 1e-12);
+
+  auto disjoint = a.union_with(c);
+  ASSERT_EQ(disjoint.size(), 2u);
+  EXPECT_NEAR(disjoint[0].start().value(), 60200.0, 1e-12);
+  EXPECT_NEAR(disjoint[1].start().value(), 60203.0, 1e-12);
+}
+
+TEST(Period, ListOperationsValidateNormalizeIntersectAndUnion) {
+  using MjdTt = ModifiedJulianDate<scale::TT>;
+
+  std::vector<Period<MjdTt>> a = {
+      Period<MjdTt>(MjdTt(60200.0), MjdTt(60201.0)),
+      Period<MjdTt>(MjdTt(60202.0), MjdTt(60204.0)),
+  };
+  std::vector<Period<MjdTt>> b = {
+      Period<MjdTt>(MjdTt(60200.5), MjdTt(60202.5)),
+  };
+
+  EXPECT_NO_THROW(validate_periods(a));
+
+  auto intersection = intersect_periods(a, b);
+  ASSERT_EQ(intersection.size(), 2u);
+  EXPECT_NEAR(intersection[0].start().value(), 60200.5, 1e-12);
+  EXPECT_NEAR(intersection[0].end().value(), 60201.0, 1e-12);
+  EXPECT_NEAR(intersection[1].start().value(), 60202.0, 1e-12);
+  EXPECT_NEAR(intersection[1].end().value(), 60202.5, 1e-12);
+
+  auto merged = union_periods(a, b);
+  ASSERT_EQ(merged.size(), 1u);
+  EXPECT_NEAR(merged.front().start().value(), 60200.0, 1e-12);
+  EXPECT_NEAR(merged.front().end().value(), 60204.0, 1e-12);
+
+  std::vector<Period<MjdTt>> overlapping = {
+      Period<MjdTt>(MjdTt(60200.0), MjdTt(60201.0)),
+      Period<MjdTt>(MjdTt(60200.5), MjdTt(60202.0)),
+  };
+  auto normalized = normalize_periods(overlapping);
+  ASSERT_EQ(normalized.size(), 1u);
+  EXPECT_NEAR(normalized.front().start().value(), 60200.0, 1e-12);
+  EXPECT_NEAR(normalized.front().end().value(), 60202.0, 1e-12);
+}
+
+TEST(Period, ComplementAndValidationErrorsSurfaceTypedExceptions) {
+  using MjdTt = ModifiedJulianDate<scale::TT>;
+
+  Period<MjdTt> universe(MjdTt(60200.0), MjdTt(60205.0));
+  std::vector<Period<MjdTt>> occupied = {
+      Period<MjdTt>(MjdTt(60201.0), MjdTt(60202.0)),
+      Period<MjdTt>(MjdTt(60203.0), MjdTt(60204.0)),
+  };
+
+  auto complement = universe.complement_of(occupied);
+  ASSERT_EQ(complement.size(), 3u);
+  EXPECT_NEAR(complement.front().start().value(), 60200.0, 1e-12);
+  EXPECT_NEAR(complement.back().end().value(), 60205.0, 1e-12);
+
+  std::vector<Period<MjdTt>> unsorted = {
+      Period<MjdTt>(MjdTt(60202.0), MjdTt(60203.0)),
+      Period<MjdTt>(MjdTt(60201.0), MjdTt(60202.0)),
+  };
+  EXPECT_THROW(validate_periods(unsorted), PeriodListUnsortedError);
+
+  std::vector<Period<MjdTt>> overlapping_for_validation = {
+      Period<MjdTt>(MjdTt(60201.0), MjdTt(60203.0)),
+      Period<MjdTt>(MjdTt(60202.0), MjdTt(60204.0)),
+  };
+  EXPECT_THROW(validate_periods(overlapping_for_validation), PeriodListOverlappingError);
 }
 
 TEST(Period, CivilPeriodsUseUtcMjdRoundtrip) {

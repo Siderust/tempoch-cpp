@@ -116,8 +116,10 @@ FFI `tempoch_status_t` codes are translated into typed C++ exceptions:
 ## Building
 
 ```bash
-git clone --recurse-submodules <url>
+git clone <url>
 cd tempoch-cpp
+git submodule update --init tempoch
+./scripts/install-official-cpp-deps.sh
 
 cmake -S . -B build
 cmake --build build --parallel

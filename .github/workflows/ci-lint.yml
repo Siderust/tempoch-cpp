@@ -10,7 +10,7 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
     steps:
-      - name: Checkout (with submodules)
+      - name: Checkout (with tempoch submodule)
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -25,6 +25,10 @@ jobs:
             cmake \
             ninja-build \
             clang-tidy
+
+      - name: Install official qtty-cpp package
+        shell: bash
+        run: scripts/install-official-cpp-deps.sh
 
       - name: Install clang-format 18
         shell: bash

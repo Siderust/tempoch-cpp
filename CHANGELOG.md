@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.5] - 2026-06-14
+
+### Added
+
+- Added tests covering qtty-backed encoded-time arithmetic, period boundary
+  helpers, and FFI status/error translation paths.
+- Added `scripts/install-official-cpp-deps.sh` for installing the official
+  `qtty-cpp` package on DEB/RPM systems.
+
+### Changed
+
+- Production builds now require the official `qtty-cpp >= 0.4.5` CMake package
+  via `find_package(qtty_cpp 0.4.5 REQUIRED)`.
+- CI and Docker now install the official `qtty-cpp` package before configuring
+  tempoch-cpp.
+- DEB/RPM package metadata now declares `qtty-cpp >= 0.4.5`.
+
+### Removed
+
+- Removed the vendored `qtty-cpp` submodule from the repository and build path.
+
 ## [0.5.4] - 2026-06-13
 
 ### Added

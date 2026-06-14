@@ -46,7 +46,8 @@ MACRO_EXPANSION        = NO
 SKIP_FUNCTION_MACROS   = YES
 INCLUDE_PATH           = \
     "@CMAKE_CURRENT_SOURCE_DIR@/include" \
-    "@CMAKE_CURRENT_SOURCE_DIR@/tempoch/tempoch-ffi/include"
+    "@CMAKE_CURRENT_SOURCE_DIR@/tempoch/tempoch-ffi/include" \
+    @QTTY_CPP_DOXYGEN_INCLUDE_PATHS@
 
 SOURCE_BROWSER         = YES
 INLINE_SOURCES         = NO

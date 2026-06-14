@@ -30,6 +30,8 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --pr
 WORKDIR /workspace
 COPY . /workspace
 
+RUN scripts/install-official-cpp-deps.sh
+
 RUN test -f tempoch/Cargo.toml && \
     test -f tempoch/tempoch-ffi/Cargo.toml
 
