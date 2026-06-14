@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(tempoch_cpp VERSION 0.5.4 LANGUAGES CXX)
+project(tempoch_cpp VERSION 0.5.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -73,10 +73,12 @@ endif()
 add_dependencies(tempoch_ffi build_tempoch_ffi)
 
 # qtty-cpp integration (provides unit types for duration<>)
-if(NOT TARGET qtty_cpp)
-    set(QTTY_BUILD_DOCS OFF CACHE BOOL "Disable qtty-cpp docs when vendored by tempoch-cpp" FORCE)
-    add_subdirectory(qtty-cpp)
+find_package(qtty_cpp 0.4.5 REQUIRED)
+get_target_property(QTTY_CPP_INCLUDE_DIRS qtty::qtty_cpp INTERFACE_INCLUDE_DIRECTORIES)
+if(NOT QTTY_CPP_INCLUDE_DIRS)
+    set(QTTY_CPP_INCLUDE_DIRS "")
 endif()
+string(REPLACE ";" " " QTTY_CPP_DOXYGEN_INCLUDE_PATHS "${QTTY_CPP_INCLUDE_DIRS}")
 
 # Header-only C++ wrapper library
 add_library(tempoch_cpp INTERFACE)
@@ -87,8 +89,7 @@ target_include_directories(tempoch_cpp INTERFACE
 )
 target_link_libraries(tempoch_cpp INTERFACE
     tempoch_ffi
-    $<BUILD_INTERFACE:qtty_cpp>
-    $<INSTALL_INTERFACE:qtty::qtty_cpp>
+    qtty::qtty_cpp
 )
 add_dependencies(tempoch_cpp build_tempoch_ffi)
 
@@ -186,6 +187,7 @@ set(TEST_SOURCES
     tests/test_constants.cpp
     tests/test_data_status.cpp
     tests/test_gnss_week.cpp
+    tests/test_context.cpp
 )
 
 add_executable(test_tempoch ${TEST_SOURCES})
@@ -287,14 +289,14 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     set(CPACK_DEBIAN_PACKAGE_NAME        "tempoch-cpp")
     set(CPACK_DEBIAN_PACKAGE_MAINTAINER  "VPRamon <vallespuigramon@gmail.com>")
     set(CPACK_DEBIAN_PACKAGE_SECTION     "libs")
-    set(CPACK_DEBIAN_PACKAGE_DEPENDS     "libc6 (>= 2.17), libstdc++6 (>= 9), qtty-cpp (>= 0.4.2)")
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS     "libc6 (>= 2.17), libstdc++6 (>= 9), qtty-cpp (>= 0.4.5)")
     set(CPACK_DEBIAN_FILE_NAME           DEB-DEFAULT)
 
     # -- RPM -----------------------------------------------------------------------
     set(CPACK_RPM_PACKAGE_NAME        "tempoch-cpp")
     set(CPACK_RPM_PACKAGE_LICENSE     "AGPL-3.0")
     set(CPACK_RPM_PACKAGE_GROUP       "Development/Libraries")
-    set(CPACK_RPM_PACKAGE_REQUIRES    "glibc >= 2.17, libstdc++ >= 9, qtty-cpp >= 0.4.2")
+    set(CPACK_RPM_PACKAGE_REQUIRES    "glibc >= 2.17, libstdc++ >= 9, qtty-cpp >= 0.4.5")
     set(CPACK_RPM_FILE_NAME           RPM-DEFAULT)
 
     set(CPACK_GENERATOR "DEB;RPM")

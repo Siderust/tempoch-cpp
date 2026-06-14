@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <tempoch/tempoch.hpp>
 
+#include <limits>
 #include <type_traits>
 
 using namespace tempoch;
@@ -81,6 +82,46 @@ TEST(Time, ArithmeticIsAffineAndSecondBased) {
 
   EXPECT_NEAR(diff.to<qtty::Second>().value(), 3600.0, 1e-9);
   EXPECT_NEAR(tt.split_seconds().first.value(), 10.0, 1e-12);
+}
+
+TEST(Time, QttyDurationArithmeticSupportsMultipleUnits) {
+  auto tt = Time<scale::TT>::from_split_seconds(qtty::Second(1000.0), qtty::Second(0.5));
+
+  tt += qtty::Minute(2.0);
+  tt -= qtty::Second(30.5);
+  auto shifted = tt + qtty::Day(0.25);
+
+  EXPECT_NEAR((tt - Time<scale::TT>::from_raw_j2000_seconds(qtty::Second(1000.0)))
+                  .to<qtty::Second>()
+                  .value(),
+              90.0, 1e-9);
+  EXPECT_NEAR((shifted - tt).to<qtty::Hour>().value(), 6.0, 1e-9);
+  EXPECT_NEAR(tt.total_seconds().value(), 1090.0, 1e-12);
+}
+
+TEST(Time, EncodedTryNewAndRawQuantityRejectNonFiniteValues) {
+  auto valid = JulianDate<scale::TT>::try_new(qtty::Day(2451545.0));
+  ASSERT_TRUE(valid.has_value());
+  EXPECT_NEAR(valid->value(), 2451545.0, 1e-12);
+
+  EXPECT_FALSE(JulianDate<scale::TT>::try_new(qtty::Day(std::numeric_limits<double>::infinity()))
+                   .has_value());
+  EXPECT_THROW(JulianDate<scale::TT>::from_raw(qtty::Day(std::numeric_limits<double>::quiet_NaN())),
+               ConversionFailedError);
+}
+
+TEST(Time, EncodedComparisonsMinMaxMeanAndStream) {
+  auto a = JulianDate<scale::TT>::J2000();
+  auto b = a + qtty::Hour(48.0);
+
+  EXPECT_TRUE(a < b);
+  EXPECT_TRUE(a <= b);
+  EXPECT_TRUE(b > a);
+  EXPECT_TRUE(b >= a);
+  EXPECT_TRUE(a != b);
+  EXPECT_EQ(a.min(b), a);
+  EXPECT_EQ(a.max(b), b);
+  EXPECT_NEAR(a.mean(b).jd_value(), a.jd_value() + 1.0, 1e-12);
 }
 
 TEST(Time, TtJulianDateConvenienceUtcRoundtrip) {

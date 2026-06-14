@@ -105,7 +105,7 @@ ensure_repo_root
 header "Submodule check"
 git submodule status --recursive || true
 if [[ ! -f tempoch/Cargo.toml ]]; then
-  fail "tempoch submodule missing (run: git submodule update --init --recursive)"
+  fail "tempoch submodule missing (run: git submodule update --init tempoch)"
   exit 1
 fi
 ok "tempoch submodule present"

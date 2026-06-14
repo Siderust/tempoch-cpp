@@ -26,12 +26,18 @@ The C++ wrapper intentionally mirrors the current `tempoch-ffi` surface. Rust-on
 - CMake 3.15+
 - C++17 compiler (GCC 8+, Clang 7+, MSVC 2019+)
 - Rust/Cargo (builds `tempoch-ffi`)
+- Installed `qtty-cpp >= 0.4.5` package, or a local staged install passed
+  through `CMAKE_PREFIX_PATH`
 
 ## Build and Test
 
 ```bash
-git clone --recurse-submodules <repo-url>
+git clone <repo-url>
 cd tempoch-cpp
+git submodule update --init tempoch
+
+# Debian/RPM systems can install the official qtty-cpp package with:
+./scripts/install-official-cpp-deps.sh
 
 cmake -S . -B build
 cmake --build build --parallel
@@ -39,10 +45,11 @@ ctest --test-dir build --output-on-failure
 ./build/01_quickstart
 ```
 
-If you cloned without submodules:
+For local qtty-cpp development, install qtty-cpp to a staging prefix and pass it
+to CMake:
 
 ```bash
-git submodule update --init --recursive
+cmake -S . -B build -DCMAKE_PREFIX_PATH=/path/to/qtty-stage
 ```
 
 ## Usage
@@ -132,6 +139,7 @@ std::cout << dt.to<qtty::Hour>() << "\n";
 ### Add as a Subdirectory
 
 ```cmake
+find_package(qtty_cpp 0.4.5 REQUIRED)
 add_subdirectory(path/to/tempoch-cpp)
 target_link_libraries(your_target PRIVATE tempoch_cpp)
 ```

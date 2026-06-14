@@ -11,7 +11,7 @@ jobs:
       CARGO_TERM_COLOR: always
       CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
-      - name: Checkout (with submodules)
+      - name: Checkout (with tempoch submodule)
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -38,6 +38,10 @@ jobs:
             pkg-config \
             libssl-dev \
             graphviz
+
+      - name: Install official qtty-cpp package
+        shell: bash
+        run: scripts/install-official-cpp-deps.sh
 
       - name: Install Doxygen 1.16.1
         shell: bash
