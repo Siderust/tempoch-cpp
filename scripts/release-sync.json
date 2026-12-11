@@ -1,0 +1,9 @@
+{
+  "fields": [
+    {
+      "path": "CMakeLists.txt",
+      "pattern": "^project\\([^\\n]* VERSION (?P<version>\\d+\\.\\d+\\.\\d+) LANGUAGES CXX\\)$"
+    }
+  ],
+  "cargo_locks": []
+}
