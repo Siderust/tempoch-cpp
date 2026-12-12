@@ -2,3 +2,6 @@
 	path = tempoch
 	url = git@github.com:Siderust/tempoch.git
 	branch = helpers
+[submodule ".github/devops"]
+	path = .github/devops
+	url = https://github.com/Siderust/DevOps.git
